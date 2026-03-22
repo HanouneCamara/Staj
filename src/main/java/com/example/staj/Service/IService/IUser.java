@@ -27,5 +27,9 @@ public interface IUser {
 
     User UpdateProfile(RegisterRequest updateData);
 
+    String generateResetToken(String email);
+
+    void resetPassword(String token, String newPassword);
+
 
 }

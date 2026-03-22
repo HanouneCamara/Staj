@@ -12,12 +12,15 @@ import com.example.staj.Repository.CompanyRepo;
 import com.example.staj.Repository.StudentRepo;
 import com.example.staj.Repository.UserRepo;
 import com.example.staj.Security.Jwt.JwtService;
+import com.example.staj.Service.EmailService;
 import com.example.staj.Service.IService.IUser;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class UserImpl implements IUser {
@@ -27,13 +30,15 @@ public class UserImpl implements IUser {
     private final JwtService jwtService;
     private final StudentRepo studentRepo;
     private final CompanyRepo companyRepo;
+    private final EmailService emailService;
 
-    public UserImpl(UserRepo userRepo, PasswordEncoder passwordEncoder, JwtService jwtService, StudentRepo studentRepo, CompanyRepo companyRepo) {
+    public UserImpl(UserRepo userRepo, PasswordEncoder passwordEncoder, JwtService jwtService, StudentRepo studentRepo, CompanyRepo companyRepo, EmailService emailService) {
         this.userRepo = userRepo;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.studentRepo = studentRepo;
         this.companyRepo = companyRepo;
+        this.emailService = emailService;
     }
 
     @Override
@@ -136,6 +141,48 @@ public class UserImpl implements IUser {
             company.setDomaine(updateData.getDomaine());
         }
         return userRepo.save(currentUser);
+    }
+
+    @Override
+    public String generateResetToken(String email) {
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        //generer token unique
+        String token = UUID.randomUUID().toString();
+        user.setResetToken(token);
+        user.setResetTokenExpiry(LocalDateTime.now().plusMinutes(15));
+        userRepo.save(user);
+
+        //contenu du mail
+        String resetUrl = "http://localhost:3000/reset-password?token=" + token;
+        String message = "Bonjour " + user.getNom() + ",\n\n" +
+                "Cliquez sur le lien suivant pour réinitialiser votre mot de passe :\n" +
+                resetUrl + "\n\n" +
+                "Ce lien est valide pendant 15 minutes.";
+
+        // envoyer mail
+        emailService.sendEmail(user.getEmail(), "Réinitialisation de mot de passe", message);
+
+        return "Email envoyé avec succès !";
+    }
+
+    @Override
+    public void resetPassword(String token, String newPassword) {
+        User user = userRepo.findByResetToken(token)
+                .orElseThrow(() -> new RuntimeException("Token de réinitialisation invalide"));
+
+        if (user.getResetTokenExpiry().isBefore(LocalDateTime.now())) {
+            throw new RuntimeException("Le token a expiré");
+        }
+
+        //encoder le nouveau mot de passe
+        user.setPassword(passwordEncoder.encode(newPassword));
+
+        user.setResetToken(null);
+        user.setResetTokenExpiry(null);
+
+        userRepo.save(user);
     }
 
 }
