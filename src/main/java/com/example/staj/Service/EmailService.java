@@ -18,7 +18,7 @@ public class EmailService {
         message.setTo(to);
         message.setSubject(subject);
         message.setText(body);
-        message.setFrom("pfa-staj@support.com");
+        message.setFrom("alicmr13@gmail.com");
 
         mailSender.send(message);
     }
