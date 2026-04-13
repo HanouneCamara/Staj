@@ -3,6 +3,7 @@ package com.example.staj.Service.IService;
 import com.example.staj.DTO.AuthRequest;
 import com.example.staj.DTO.AuthResponse;
 import com.example.staj.DTO.RegisterRequest;
+import com.example.staj.DTO.UserProfileDTO;
 import com.example.staj.Entities.Company;
 import com.example.staj.Entities.Student;
 import com.example.staj.Entities.User;
@@ -24,8 +25,9 @@ public interface IUser {
     List<Company> getAllCompanies();
 
     User getMyProfile();
+    User getAuthenticatedUser(); //get user connecté
 
-    User UpdateProfile(RegisterRequest updateData);
+    UserProfileDTO UpdateProfile(RegisterRequest updateData);
 
     String generateResetToken(String email);
 

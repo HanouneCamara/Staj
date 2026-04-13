@@ -1,9 +1,6 @@
 package com.example.staj.Controller;
 
-import com.example.staj.DTO.AuthRequest;
-import com.example.staj.DTO.AuthResponse;
-import com.example.staj.DTO.RegisterRequest;
-import com.example.staj.DTO.ResetPasswordRequest;
+import com.example.staj.DTO.*;
 import com.example.staj.Entities.Company;
 import com.example.staj.Entities.Student;
 import com.example.staj.Entities.User;
@@ -53,12 +50,14 @@ public class UserController {
     }
 
     @GetMapping("/profile")
-    public User getProfile(){
-        return userImpl.getMyProfile();
+    public ResponseEntity<UserProfileDTO> getProfile(){
+        User user = userImpl.getMyProfile();
+        UserProfileDTO dto = userImpl.convertToDTO(user);
+        return ResponseEntity.ok(dto);
     }
 
     @PutMapping("/profile/update")
-    public ResponseEntity<User> updateMyProfile(@RequestBody RegisterRequest updateData){
+    public ResponseEntity<UserProfileDTO> updateMyProfile(@RequestBody RegisterRequest updateData){
         return ResponseEntity.ok(userImpl.UpdateProfile(updateData));
     }
 

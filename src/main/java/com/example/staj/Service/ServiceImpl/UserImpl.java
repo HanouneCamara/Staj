@@ -4,6 +4,7 @@ package com.example.staj.Service.ServiceImpl;
 import com.example.staj.DTO.AuthRequest;
 import com.example.staj.DTO.AuthResponse;
 import com.example.staj.DTO.RegisterRequest;
+import com.example.staj.DTO.UserProfileDTO;
 import com.example.staj.Entities.Company;
 import com.example.staj.Entities.Role;
 import com.example.staj.Entities.Student;
@@ -14,6 +15,8 @@ import com.example.staj.Repository.UserRepo;
 import com.example.staj.Security.Jwt.JwtService;
 import com.example.staj.Service.EmailService;
 import com.example.staj.Service.IService.IUser;
+import jakarta.transaction.Transactional;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,6 +25,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+
+@Transactional
 @Service
 public class UserImpl implements IUser {
 
@@ -118,8 +123,17 @@ public class UserImpl implements IUser {
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
     }
 
+    //get user connecté
     @Override
-    public User UpdateProfile(RegisterRequest updateData) {
+    public User getAuthenticatedUser() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepo.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé ou non connecté"));
+    }
+
+
+    @Override
+    public UserProfileDTO UpdateProfile(RegisterRequest updateData) {
         // recup user connecté
         User currentUser = getMyProfile();
         // update data user
@@ -140,7 +154,8 @@ public class UserImpl implements IUser {
             company.setSiret(updateData.getSiret());
             company.setDomaine(updateData.getDomaine());
         }
-        return userRepo.save(currentUser);
+        User updatedUser = userRepo.save(currentUser);
+        return convertToDTO(updatedUser);
     }
 
     @Override
@@ -183,6 +198,36 @@ public class UserImpl implements IUser {
         user.setResetTokenExpiry(null);
 
         userRepo.save(user);
+    }
+    @Scheduled(cron = "0 0 * * * *") //executer au debut de chaque heure
+    public void autoCleanupTokens(){
+        userRepo.cleanupExpiredTokens(LocalDateTime.now());
+        System.out.println("Nettoyage des tokens de réinitialisation terminé à : " + LocalDateTime.now());
+    }
+
+
+    //convert profilUser dto
+    public UserProfileDTO convertToDTO(User user) {
+        UserProfileDTO dto = new UserProfileDTO();
+        dto.setIdUser(user.getIdUser());
+        dto.setEmail(user.getEmail());
+        dto.setNom(user.getNom());
+        dto.setPrenom(user.getPrenom());
+        dto.setTelephone(user.getTelephone());
+        dto.setVille(user.getVille());
+        dto.setAdresse(user.getAdresse());
+        dto.setRole(user.getRole());
+
+        if (user instanceof Student student) {
+            dto.setSpecialite(student.getSpecialite());
+            dto.setNiveauEtude(student.getNiveauEtude());
+            dto.setCvUrl(student.getCvUrl());
+        } else if (user instanceof Company company) {
+            dto.setNomEntreprise(company.getNomEntreprise());
+            dto.setSiret(company.getSiret());
+            dto.setDomaine(company.getDomaine());
+        }
+        return dto;
     }
 
 }

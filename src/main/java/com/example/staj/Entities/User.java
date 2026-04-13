@@ -1,5 +1,7 @@
 package com.example.staj.Entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -21,6 +23,7 @@ public class User {
     private String email;
 
     @Size(min = 8, max = 100)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) //recevoir le mdp au register mais ne l'envoie jamais au client
     private String password;
     private String nom;
     private String prenom;
@@ -31,6 +34,8 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
 
+    @JsonIgnore // On ne veut jamais voir ça dans un JSON
     private String resetToken;
+    @JsonIgnore
     private LocalDateTime resetTokenExpiry;
 }
