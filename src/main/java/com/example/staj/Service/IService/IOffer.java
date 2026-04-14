@@ -7,6 +7,7 @@ import java.util.List;
 
 public interface IOffer {
     OfferDTO publierOffre(Offer nouvelleOffre);
+    OfferDTO convertToDTO(Offer offer);
     List<OfferDTO> getMyOffres();
     List<OfferDTO> getAllOffers();
     OfferDTO modifierOffre(Integer id, Offer offreModifiee);

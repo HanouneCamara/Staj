@@ -14,6 +14,8 @@ public interface IUser {
 
     User register(RegisterRequest request);
 
+    UserProfileDTO convertToDTO(User user);
+
     boolean emailExists(String email);
 
     AuthResponse login(AuthRequest request);
