@@ -97,6 +97,13 @@ public class OfferImpl implements IOffer {
         offerRepo.delete(offer);
     }
 
+    @Override
+    public OfferDTO getOfferById(Integer id) {
+        Offer offer = offerRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Offre non trouvée avec l'id : " + id));
+        return convertToDTO(offer);
+    }
+
     public OfferDTO convertToDTO(Offer offer) {
         OfferDTO dto = new OfferDTO();
         dto.setId(offer.getId());

@@ -12,4 +12,5 @@ public interface IOffer {
     List<OfferDTO> getAllOffers();
     OfferDTO modifierOffre(Integer id, Offer offreModifiee);
     void supprimerOffre(Integer id);
+    OfferDTO getOfferById(Integer id);
 }

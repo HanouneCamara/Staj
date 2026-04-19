@@ -91,6 +91,22 @@ public class CandidatureImpl implements ICandidature {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public List<CandidatureDTO> getAllReceivedForCompany() {
+        User currentUser = userImpl.getAuthenticatedUser();
+
+        // Vérification de sécurité pour s'assurer que c'est bien une entreprise
+        if (!(currentUser instanceof Company company)) {
+            throw new RuntimeException("Action réservée aux entreprises");
+        }
+
+        // On passe company.getIdUser() en argument à la méthode du repository
+        return candidatureRepo.findByOffer_Company_IdUserOrderByDateCandidatureDesc(company.getIdUser())
+                .stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
     public CandidatureDTO convertToDTO(Candidature c){
         CandidatureDTO dto = new CandidatureDTO();
         dto.setId(c.getId());

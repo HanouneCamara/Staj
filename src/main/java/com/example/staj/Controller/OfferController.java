@@ -13,6 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/offers")
+@CrossOrigin(origins = "http://localhost:4200")
 public class OfferController {
 
     private final OfferImpl offerImpl;
@@ -33,6 +34,7 @@ public class OfferController {
     public ResponseEntity<List<OfferDTO>> getMyOffers() {
         return ResponseEntity.ok(offerImpl.getMyOffres());
     }
+
     @GetMapping("/all-offers")
     public ResponseEntity<List<OfferDTO>> getAllOffers() {
         return ResponseEntity.ok(offerImpl.getAllOffers());
@@ -48,6 +50,12 @@ public class OfferController {
     @PreAuthorize("hasRole('COMPANY')")
     public ResponseEntity<String> deleteOffer(@PathVariable Integer id) {
         offerImpl.supprimerOffre(id);
-        return ResponseEntity.ok("Offre supprimée avec succès");
+        return ResponseEntity.ok("Offre supprimer avec succès");
+    }
+
+    @GetMapping("/OfferById/{id}")
+    public ResponseEntity<OfferDTO> getOfferById(@PathVariable Integer id) {
+        OfferDTO offerDTO = offerImpl.getOfferById(id);
+        return ResponseEntity.ok(offerDTO);
     }
 }

@@ -43,4 +43,10 @@ public class CandidatureController {
             @RequestParam StatutCandidature nouveauStatut) {
         return ResponseEntity.ok(candidatureimpl.changerStatut(id, nouveauStatut));
     }
+
+    @GetMapping("/all-received")
+    @PreAuthorize("hasRole('COMPANY')")
+    public ResponseEntity<List<CandidatureDTO>> getAllReceived() {
+        return ResponseEntity.ok(candidatureimpl.getAllReceivedForCompany());
+    }
 }

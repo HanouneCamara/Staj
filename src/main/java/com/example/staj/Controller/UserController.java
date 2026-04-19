@@ -5,9 +5,12 @@ import com.example.staj.Entities.Company;
 import com.example.staj.Entities.Student;
 import com.example.staj.Entities.User;
 import com.example.staj.Service.ServiceImpl.UserImpl;
+import jakarta.mail.Multipart;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -21,9 +24,10 @@ public class UserController {
         this.userImpl = userImpl;
     }
 
-    @PostMapping("/register")
-    public User register(@RequestBody RegisterRequest request) {
-        return userImpl.register(request);
+    @PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<User> register(@RequestPart("user") RegisterRequest request,
+                                         @RequestPart(value = "cv", required = false) MultipartFile cvFile) {
+        return ResponseEntity.ok(userImpl.register(request, cvFile));
     }
 
     @PostMapping("/login")
@@ -56,9 +60,11 @@ public class UserController {
         return ResponseEntity.ok(dto);
     }
 
-    @PutMapping("/profile/update")
-    public ResponseEntity<UserProfileDTO> updateMyProfile(@RequestBody RegisterRequest updateData){
-        return ResponseEntity.ok(userImpl.UpdateProfile(updateData));
+    @PutMapping(value = "/profile/update", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<UserProfileDTO> updateMyProfile(
+            @RequestPart("user") RegisterRequest updateData,
+            @RequestPart(value = "cv", required = false) MultipartFile cvFile){
+        return ResponseEntity.ok(userImpl.UpdateProfile(updateData, cvFile));
     }
 
     //demander reinitialisation
@@ -72,5 +78,11 @@ public class UserController {
     public ResponseEntity<String> resetPassword(@RequestBody ResetPasswordRequest request){
         userImpl.resetPassword(request.getToken(), request.getNewPassword());
         return ResponseEntity.ok("Votre mot de passe a été modifié avec succès.");
+    }
+
+    @DeleteMapping("/delete-account")
+    public ResponseEntity<String> deleteAccount() {
+        userImpl.deleteAccount();
+        return ResponseEntity.ok("Votre compte et toutes vos données associées ont été supprimés avec succès.");
     }
 }

@@ -14,13 +14,19 @@ import com.example.staj.Repository.StudentRepo;
 import com.example.staj.Repository.UserRepo;
 import com.example.staj.Security.Jwt.JwtService;
 import com.example.staj.Service.EmailService;
+import com.example.staj.Service.FileStorageService;
 import com.example.staj.Service.IService.IUser;
 import jakarta.transaction.Transactional;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -36,18 +42,20 @@ public class UserImpl implements IUser {
     private final StudentRepo studentRepo;
     private final CompanyRepo companyRepo;
     private final EmailService emailService;
+    private final FileStorageService fileStorageService;
 
-    public UserImpl(UserRepo userRepo, PasswordEncoder passwordEncoder, JwtService jwtService, StudentRepo studentRepo, CompanyRepo companyRepo, EmailService emailService) {
+    public UserImpl(UserRepo userRepo, PasswordEncoder passwordEncoder, JwtService jwtService, StudentRepo studentRepo, CompanyRepo companyRepo, EmailService emailService, FileStorageService fileStorageService) {
         this.userRepo = userRepo;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.studentRepo = studentRepo;
         this.companyRepo = companyRepo;
         this.emailService = emailService;
+        this.fileStorageService = fileStorageService;
     }
 
     @Override
-    public User register(RegisterRequest request) {
+    public User register(RegisterRequest request, MultipartFile cvFile) {
         if (emailExists(request.getEmail())) {
             throw new RuntimeException("Email already exists");
         }
@@ -57,7 +65,17 @@ public class UserImpl implements IUser {
             Student student = new Student();
             student.setSpecialite(request.getSpecialite());
             student.setNiveauEtude(request.getNiveauEtude());
-            student.setCvUrl(request.getCvUrl());
+
+            //logique pour upload cv
+            if (cvFile != null && !cvFile.isEmpty()){
+                try {
+                    String fileName = fileStorageService.saveFile(cvFile);
+                    student.setCvUrl(fileName); // On stocke le nom du fichier généré
+                    System.out.println("Fichier sauvegardé : " + fileName);
+                } catch (IOException e) {
+                    throw new RuntimeException("Erreur lors de la sauvegarde du CV");
+                }
+            }
             user = student;
         } else if (request.getRole() == Role.COMPANY){
             Company company = new Company();
@@ -96,7 +114,7 @@ public class UserImpl implements IUser {
         }
 
         String token = jwtService.generateToken(user);
-        return new AuthResponse(token);
+        return new AuthResponse(token, user.getRole().name());
     }
 
     @Override
@@ -133,7 +151,7 @@ public class UserImpl implements IUser {
 
 
     @Override
-    public UserProfileDTO UpdateProfile(RegisterRequest updateData) {
+    public UserProfileDTO UpdateProfile(RegisterRequest updateData, MultipartFile cvFile) {
         // recup user connecté
         User currentUser = getMyProfile();
         // update data user
@@ -146,7 +164,14 @@ public class UserImpl implements IUser {
         if (currentUser instanceof Student student){
             student.setSpecialite(updateData.getSpecialite());
             student.setNiveauEtude(updateData.getNiveauEtude());
-            student.setCvUrl(updateData.getCvUrl());
+            if (cvFile != null && !cvFile.isEmpty()) {
+                try {
+                    String fileName = fileStorageService.saveFile(cvFile);
+                    student.setCvUrl(fileName);
+                } catch (IOException e) {
+                    throw new RuntimeException("Erreur lors de la mise à jour du CV");
+                }
+            }
         }
         // update data user if user = company
         else if (currentUser instanceof Company company) {
@@ -199,6 +224,29 @@ public class UserImpl implements IUser {
 
         userRepo.save(user);
     }
+
+    @Override
+    public void deleteAccount() {
+        User user = getAuthenticatedUser();
+
+        if (user instanceof Student student) {
+            String cvUrl = student.getCvUrl();
+            if (cvUrl != null) {
+                try {
+                    Path filePath = Paths.get("uploads/cv").resolve(cvUrl);
+                    Files.deleteIfExists(filePath);
+                    System.out.println("Fichier CV supprimé : " + cvUrl);
+                } catch (IOException e) {
+                    System.err.println("Impossible de supprimer le fichier CV : " + e.getMessage());
+                }
+            }
+        }
+
+        userRepo.delete(user);
+
+        SecurityContextHolder.clearContext();
+    }
+
     @Scheduled(cron = "0 0 * * * *") //executer au debut de chaque heure
     public void autoCleanupTokens(){
         userRepo.cleanupExpiredTokens(LocalDateTime.now());

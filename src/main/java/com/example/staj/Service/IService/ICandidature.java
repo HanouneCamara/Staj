@@ -12,4 +12,5 @@ public interface ICandidature {
     CandidatureDTO changerStatut(Integer candidatureId, StatutCandidature nouveauStatut);
     List<CandidatureDTO> getCandidaturesByOffer(Integer offerId);
     List<CandidatureDTO> getStudentApplications();
+    List<CandidatureDTO> getAllReceivedForCompany();
 }

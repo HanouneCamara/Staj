@@ -12,6 +12,8 @@ public interface CandidatureRepo extends JpaRepository<Candidature, Integer> {
     // Pour l'entreprise : voir les candidats pour une offre spécifique
     List<Candidature> findByOffer_Id(Integer offerId);
 
+    List<Candidature> findByOffer_Company_IdUserOrderByDateCandidatureDesc(Integer companyId);
+
     // Pour éviter de postuler deux fois à la même offre
     boolean existsByStudent_IdUserAndOffer_Id(Integer studentId, Integer offerId);
 }

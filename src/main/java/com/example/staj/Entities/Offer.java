@@ -8,6 +8,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Getter
 @Setter
@@ -17,8 +18,9 @@ public class Offer {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-
+    @Column(length = 100)
     private String titre;
+    @Column(columnDefinition = "TEXT")
     private String description;
     private String domaine;
     private String ville;
@@ -39,5 +41,6 @@ public class Offer {
     @JsonIgnoreProperties("offres")
     private Company company;
 
-
+    @OneToMany(mappedBy = "offer", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Candidature> candidatures;
 }
