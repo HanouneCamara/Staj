@@ -39,6 +39,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/company/**").hasRole("COMPANY")
                         .requestMatchers("/api/student/**").hasRole("STUDENT")
+                        .requestMatchers("/api/recommendations/**").authenticated()
                         .requestMatchers("/api/users/forgot-password/**", "/api/users/reset-password/**").permitAll()
                         .requestMatchers("/api/offers/all-offers").permitAll()
                         .requestMatchers("/api/offers/OfferById/**").permitAll()

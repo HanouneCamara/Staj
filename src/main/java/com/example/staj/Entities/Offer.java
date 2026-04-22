@@ -1,5 +1,6 @@
 package com.example.staj.Entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -42,5 +43,6 @@ public class Offer {
     private Company company;
 
     @OneToMany(mappedBy = "offer", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Candidature> candidatures;
 }
