@@ -120,6 +120,7 @@ public class CandidatureImpl implements ICandidature {
         if (c.getStudent() != null) {
             dto.setIdUser(c.getStudent().getIdUser());
             dto.setNomCompletStudent(c.getStudent().getNom() + " " + c.getStudent().getPrenom());
+            dto.setSpecialite(c.getStudent().getSpecialite());
             dto.setCvUrl(c.getStudent().getCvUrl());
         }
         return dto;

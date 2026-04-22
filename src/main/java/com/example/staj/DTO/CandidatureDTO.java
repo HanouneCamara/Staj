@@ -21,4 +21,5 @@ public class CandidatureDTO {
     private Integer idUser;
     private String nomCompletStudent;
     private String cvUrl;
+    private String specialite;
 }

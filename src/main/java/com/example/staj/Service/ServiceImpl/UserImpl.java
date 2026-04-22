@@ -160,6 +160,10 @@ public class UserImpl implements IUser {
         currentUser.setTelephone(updateData.getTelephone());
         currentUser.setVille(updateData.getVille());
         currentUser.setAdresse(updateData.getAdresse());
+        if (updateData.getPassword() != null && !updateData.getPassword().trim().isEmpty()) {
+            currentUser.setPassword(passwordEncoder.encode(updateData.getPassword()));
+            System.out.println("Mot de passe mis à jour pour l'utilisateur : " + currentUser.getEmail());
+        }
         // update data user if user = student
         if (currentUser instanceof Student student){
             student.setSpecialite(updateData.getSpecialite());
