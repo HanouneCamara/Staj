@@ -53,7 +53,7 @@ public class OfferRecommendationImpl implements IOfferRecommendation {
                 .filter(entry -> entry.getValue() > 0) // Élimine les -1
                 .sorted((e1, e2) -> Integer.compare(e2.getValue(), e1.getValue()))
                 .map(Map.Entry::getKey)
-                .limit(12)
+                .limit(12)//top 12
                 .collect(Collectors.toList());
     }
 

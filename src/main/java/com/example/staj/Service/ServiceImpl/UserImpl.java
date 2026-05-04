@@ -199,7 +199,7 @@ public class UserImpl implements IUser {
         userRepo.save(user);
 
         //contenu du mail
-        String resetUrl = "http://localhost:3000/reset-password?token=" + token;
+        String resetUrl = "http://localhost:4200/reset-password?token=" + token;
         String message = "Bonjour " + user.getNom() + ",\n\n" +
                 "Cliquez sur le lien suivant pour réinitialiser votre mot de passe :\n" +
                 resetUrl + "\n\n" +
