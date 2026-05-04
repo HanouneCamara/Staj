@@ -23,4 +23,5 @@ public class UserProfileDTO {
     private String siret;
     private String domaine;
     private String cvUrl;
+    private boolean isVerified;
 }

@@ -58,4 +58,11 @@ public class OfferController {
         OfferDTO offerDTO = offerImpl.getOfferById(id);
         return ResponseEntity.ok(offerDTO);
     }
+
+    @DeleteMapping("/admin/offers/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<String> deleteOfferByAdmin(@PathVariable Integer id) {
+        offerImpl.deleteOfferByAdmin(id);
+        return ResponseEntity.ok("Offre supprimée par l'administrateur.");
+    }
 }

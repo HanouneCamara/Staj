@@ -4,6 +4,7 @@ import com.example.staj.DTO.*;
 import com.example.staj.Entities.Company;
 import com.example.staj.Entities.Student;
 import com.example.staj.Entities.User;
+import com.example.staj.Service.ServiceImpl.OfferImpl;
 import com.example.staj.Service.ServiceImpl.UserImpl;
 import jakarta.mail.Multipart;
 import org.springframework.http.MediaType;
@@ -37,10 +38,9 @@ public class UserController {
 
     @GetMapping("/all")
     @PreAuthorize("hasRole('ADMIN')")
-    public List<User> getAllUsers() {
+    public List<UserProfileDTO> getAllUsers() {
         return userImpl.getAllUsers();
     }
-
     @GetMapping("/students")
     @PreAuthorize("hasRole('ADMIN')")
     public List<Student> getAllStudents() {
@@ -85,4 +85,24 @@ public class UserController {
         userImpl.deleteAccount();
         return ResponseEntity.ok("Votre compte et toutes vos données associées ont été supprimés avec succès.");
     }
+    @GetMapping("/admin/stats")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<AdminStatsDTO> getStats() {
+        return ResponseEntity.ok(userImpl.getAdminStats());
+    }
+
+    @DeleteMapping("/admin/delete/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<String> deleteUser(@PathVariable Integer id) {
+        userImpl.deleteUserByAdmin(id);
+        return ResponseEntity.ok("Utilisateur supprimé par l'administrateur.");
+    }
+
+    @PutMapping("/admin/validate-company/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<String> validateCompany(@PathVariable Integer id) {
+        userImpl.validateCompany(id);
+        return ResponseEntity.ok("L'entreprise a été validée avec succès. Elle peut désormais publier des offres.");
+    }
+
 }

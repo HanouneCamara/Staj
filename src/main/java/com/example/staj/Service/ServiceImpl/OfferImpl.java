@@ -34,7 +34,10 @@ public class OfferImpl implements IOffer {
         if (!(currentUser instanceof Company company)) {
             throw new RuntimeException("Seule une entreprise peut publier une offre");
         }
-
+        if (!company.isVerified()) {
+            throw new RuntimeException("Votre compte entreprise est en attente de validation. " +
+                    "Vous ne pourrez publier des offres qu'après approbation par l'administrateur.");
+        }
         nouvelleOffre.setCompany(company);
         nouvelleOffre.setDatePublication(LocalDateTime.now());
         nouvelleOffre.setStatus(OfferStatus.OUVERTE);
@@ -102,6 +105,13 @@ public class OfferImpl implements IOffer {
         Offer offer = offerRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Offre non trouvée avec l'id : " + id));
         return convertToDTO(offer);
+    }
+
+    public void deleteOfferByAdmin(Integer id) {
+        if (!offerRepo.existsById(id)) {
+            throw new RuntimeException("Offre non trouvée");
+        }
+        offerRepo.deleteById(id);
     }
 
     public OfferDTO convertToDTO(Offer offer) {

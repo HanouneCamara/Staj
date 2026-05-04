@@ -1,17 +1,12 @@
 package com.example.staj.Service.ServiceImpl;
 
 
-import com.example.staj.DTO.AuthRequest;
-import com.example.staj.DTO.AuthResponse;
-import com.example.staj.DTO.RegisterRequest;
-import com.example.staj.DTO.UserProfileDTO;
+import com.example.staj.DTO.*;
 import com.example.staj.Entities.Company;
 import com.example.staj.Entities.Role;
 import com.example.staj.Entities.Student;
 import com.example.staj.Entities.User;
-import com.example.staj.Repository.CompanyRepo;
-import com.example.staj.Repository.StudentRepo;
-import com.example.staj.Repository.UserRepo;
+import com.example.staj.Repository.*;
 import com.example.staj.Security.Jwt.JwtService;
 import com.example.staj.Service.EmailService;
 import com.example.staj.Service.FileStorageService;
@@ -30,6 +25,7 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 
 @Transactional
@@ -43,8 +39,10 @@ public class UserImpl implements IUser {
     private final CompanyRepo companyRepo;
     private final EmailService emailService;
     private final FileStorageService fileStorageService;
+    private final OfferRepo offerRepo;
+    private final CandidatureRepo candidatureRepo;
 
-    public UserImpl(UserRepo userRepo, PasswordEncoder passwordEncoder, JwtService jwtService, StudentRepo studentRepo, CompanyRepo companyRepo, EmailService emailService, FileStorageService fileStorageService) {
+    public UserImpl(UserRepo userRepo, PasswordEncoder passwordEncoder, JwtService jwtService, StudentRepo studentRepo, CompanyRepo companyRepo, EmailService emailService, FileStorageService fileStorageService, OfferRepo offerRepo, CandidatureRepo candidatureRepo) {
         this.userRepo = userRepo;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -52,6 +50,8 @@ public class UserImpl implements IUser {
         this.companyRepo = companyRepo;
         this.emailService = emailService;
         this.fileStorageService = fileStorageService;
+        this.offerRepo = offerRepo;
+        this.candidatureRepo = candidatureRepo;
     }
 
     @Override
@@ -118,8 +118,11 @@ public class UserImpl implements IUser {
     }
 
     @Override
-    public List<User> getAllUsers() {
-        return userRepo.findAll();
+    public List<UserProfileDTO> getAllUsers() {
+        List<User> users = userRepo.findAll();
+        return users.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -276,10 +279,46 @@ public class UserImpl implements IUser {
             dto.setCvUrl(student.getCvUrl());
         } else if (user instanceof Company company) {
             dto.setNomEntreprise(company.getNomEntreprise());
+            dto.setVerified(company.isVerified());
             dto.setSiret(company.getSiret());
             dto.setDomaine(company.getDomaine());
         }
         return dto;
     }
 
+    @Transactional
+    public void validateCompany(Integer id) {
+        Company company = companyRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Entreprise non trouvée avec l'ID : " + id));
+        company.setVerified(true);
+        companyRepo.save(company);
+    }
+
+    public AdminStatsDTO getAdminStats() {
+        long students = studentRepo.count();
+        long companies = companyRepo.count();
+        long offers = offerRepo.count();
+        long applications = candidatureRepo.count();
+
+        return new AdminStatsDTO(students, companies, offers, applications);
+    }
+    @Transactional
+    public void deleteUserByAdmin(Integer idUser) {
+        User user = userRepo.findById(idUser)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        // Si c'est un étudiant, on supprime son CV physiquement
+        if (user instanceof Student student) {
+            String cvUrl = student.getCvUrl();
+            if (cvUrl != null) {
+                try {
+                    Path filePath = Paths.get("uploads/cv").resolve(cvUrl);
+                    Files.deleteIfExists(filePath);
+                } catch (IOException e) {
+                    System.err.println("Erreur suppression CV : " + e.getMessage());
+                }
+            }
+        }
+        userRepo.delete(user);
+    }
 }

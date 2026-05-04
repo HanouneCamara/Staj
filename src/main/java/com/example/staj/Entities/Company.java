@@ -25,6 +25,8 @@ public class Company extends User{
 
     private String domaine;
 
+    private boolean isVerified = false;
+
     @OneToMany(mappedBy = "company", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Offer> offres = new ArrayList<>();
 }

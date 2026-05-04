@@ -1,9 +1,6 @@
 package com.example.staj.Service.IService;
 
-import com.example.staj.DTO.AuthRequest;
-import com.example.staj.DTO.AuthResponse;
-import com.example.staj.DTO.RegisterRequest;
-import com.example.staj.DTO.UserProfileDTO;
+import com.example.staj.DTO.*;
 import com.example.staj.Entities.Company;
 import com.example.staj.Entities.Student;
 import com.example.staj.Entities.User;
@@ -21,7 +18,7 @@ public interface IUser {
 
     AuthResponse login(AuthRequest request);
 
-    List<User> getAllUsers();
+    List<UserProfileDTO> getAllUsers();
 
     List<Student> getAllStudents();
 
@@ -38,4 +35,9 @@ public interface IUser {
 
     void deleteAccount();
 
+    void validateCompany(Integer id);
+
+    AdminStatsDTO getAdminStats();
+
+    void deleteUserByAdmin(Integer idUser);
 }
